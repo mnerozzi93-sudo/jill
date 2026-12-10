@@ -186,8 +186,10 @@ fetchWeather(la,lo).then(function(w){LS.set("wx",w);LS.set("geoOk",true);applyWe
 var old=LS.get("wx");
 if(old&&old.at>Date.now()-24*3600*1000){applyWeather(old,true);$("loc").textContent+=" (Sei offline o il servizio meteo non risponde.)"}
 else{S.adj=la>45?-3:la<41?2:0;autoTemp();$("loc").textContent="Non riesco a leggere il meteo adesso: ho stimato il clima tipico del periodo. Correggi qui sopra se serve."}})
-},function(){if(!silent)$("loc").textContent="Non ho il permesso di leggere la posizione: scegli tu il tempo qui sopra."},
-{timeout:10000,maximumAge:30*60*1000})}
+},function(err){if(silent)return;
+if(err&&err.code===1)$("loc").textContent="Il telefono non mi lascia leggere la posizione. Attiva la posizione per il browser nelle impostazioni del telefono e riprova; intanto scegli tu il tempo qui sopra.";
+else $("loc").textContent="Non riesco a trovare la posizione in questo momento (segnale debole o posizione spenta). Riprova tra poco; intanto scegli tu il tempo qui sopra."},
+{timeout:20000,maximumAge:30*60*1000,enableHighAccuracy:false})}
 
 function init(){chips("g",G,"g");chips("c",C,"c");autoTemp();
 $("rain").onclick=function(){setRain(!S.rain)};
