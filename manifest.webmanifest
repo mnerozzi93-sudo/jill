@@ -1,0 +1,18 @@
+{
+  "name": "Jill – Cosa indosso oggi",
+  "short_name": "Jill",
+  "description": "La tua consulente di stile personale: il look giusto per l'occasione e il meteo di oggi.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf6f1",
+  "theme_color": "#8b3a4a",
+  "categories": ["lifestyle", "shopping"],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

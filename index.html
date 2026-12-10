@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jill – Cosa indosso oggi</title>
+<meta name="description" content="La tua consulente di stile personale: il look giusto per l'occasione e il meteo di oggi.">
+<meta name="theme-color" content="#8b3a4a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Jill">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+:root{--bg:#faf6f1;--card:#fff;--tx:#2a2420;--mu:#7a6e66;--ac:#8b3a4a;--bd:#e7ddd2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1816;--card:#27221f;--tx:#f3ece6;--mu:#a99d94;--ac:#e08a9b;--bd:#3a332f}}
+:root[data-theme="dark"]{--bg:#1c1816;--card:#27221f;--tx:#f3ece6;--mu:#a99d94;--ac:#e08a9b;--bd:#3a332f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Georgia,'Times New Roman',serif;line-height:1.45}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:2rem;margin:4px 0;letter-spacing:.5px}
+h1 span{color:var(--ac);font-style:italic}
+.sub{color:var(--mu);margin:0 0 14px;font-family:system-ui,sans-serif;font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:12px}
+h2{font-size:.78rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--mu);margin:0 0 8px;font-family:system-ui,sans-serif}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:inherit;font-family:system-ui,sans-serif;font-size:.9rem;padding:8px 13px;border-radius:999px;border:1px solid var(--bd);background:transparent;color:var(--tx);cursor:pointer}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.row{display:flex;gap:8px}
+input[type=text]{flex:1;min-width:0;font-size:1rem;padding:11px;border-radius:12px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif}
+.btn{font-family:system-ui,sans-serif;font-size:1rem;padding:11px 14px;border-radius:12px;border:0;background:var(--ac);color:#fff;cursor:pointer}
+.big{width:100%;font-size:1.1rem;padding:14px;margin-bottom:12px}
+.piece{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.piece:last-child{border:0}
+.sw{width:34px;height:34px;border-radius:50%;border:1px solid var(--bd);flex:none}
+.pn{flex:1}.pn small{display:block;color:var(--mu);font-family:system-ui,sans-serif;font-size:.8rem}
+.pal{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:6px 0 8px;border:1px solid var(--bd)}
+.pal i{flex:1}
+p{margin:6px 0;font-family:system-ui,sans-serif;font-size:.92rem}
+#msg{color:var(--mu);font-size:.85rem;font-family:system-ui,sans-serif;min-height:1.2em;margin-top:6px}
+.wx{display:none;align-items:center;gap:12px;margin:0 0 10px;font-family:system-ui,sans-serif}
+.wx.on{display:flex}
+.wx .ic{font-size:2.2rem;line-height:1}
+.wx b{font-size:1.5rem;font-family:Georgia,serif}
+.wx small{display:block;color:var(--mu);font-size:.8rem}
+#install{display:none}
+.credit{text-align:center;color:var(--mu);font-family:system-ui,sans-serif;font-size:.72rem;margin:16px 0 4px}
+.credit a{color:var(--mu)}
+</style>
+</head>
+<body>
+<main>
+<h1><span>Jill</span></h1>
+<p class="sub">La tua consulente di stile personale.</p>
+
+<button class="btn big" id="install">📲 Installa Jill sul telefono</button>
+
+<div class="card">
+<h2>Parla o scrivi a Jill</h2>
+<div class="row">
+<input type="text" id="q" placeholder="Jill, dimmi cosa indossare oggi!">
+<button class="btn" id="mic" title="Parla">🎤</button>
+</div>
+<div id="msg"></div>
+</div>
+
+<div class="card"><h2>Per chi</h2><div class="chips" id="g"></div></div>
+<div class="card"><h2>Occasione</h2><div class="chips" id="c"></div></div>
+<div class="card"><h2>Che tempo fa?</h2>
+<div class="wx" id="wx"><div class="ic" id="wxi"></div><div><b id="wxt"></b><small id="wxd"></small></div></div>
+<div class="chips" id="t"></div>
+<div class="chips" style="margin-top:8px"><button class="chip" id="rain">☔ Piove</button><button class="chip" id="geo">📍 Meteo reale dalla mia posizione</button></div>
+<div id="loc" class="sub" style="margin:8px 0 0"></div></div>
+
+<button class="btn big" id="go">✨ Dimmi cosa indossare oggi</button>
+<div id="out"></div>
+<p class="credit">Dati meteo: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0)</p>
+</main>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var G=[["m","Uomo"],["f","Donna"]];
+var C=[["lav","Lavoro formale"],["vis","Visite clienti"],["cer","Cerimonia"],["ser","Serata"],["lib","Tempo libero"],["spo","Sport"]];
+var T=[["freddo","❄️ Freddo (sotto 9°)"],["fresco","🍂 Fresco (9–16°)"],["mite","🌤 Mite (17–24°)"],["caldo","☀️ Caldo (25°+)"]];
+var MT=[8,9,12,15,19,24,27,27,23,18,12,9];
+var S={g:"m",c:"vis",t:"mite",rain:false,seed:0,adj:0};
+
+/* ---------- Memoria locale (preferenze e ultimo meteo) ---------- */
+var LS={get:function(k){try{return JSON.parse(localStorage.getItem("jill."+k))}catch(e){return null}},
+set:function(k,v){try{localStorage.setItem("jill."+k,JSON.stringify(v))}catch(e){}}};
+var pref=LS.get("pref");if(pref){if(pref.g)S.g=pref.g;if(pref.c)S.c=pref.c}
+function savePref(){LS.set("pref",{g:S.g,c:S.c})}
+
+var SC=[
+{n:"Blu navy e cuoio",r:"Blu e marrone sono la coppia più sicura dell'eleganza italiana; il bianco dà luce al viso.",o:["Blu navy","#1f2a44"],p:["Grigio medio","#8a8d91"],t:["Bianco","#f5f5f0"],s:["Cuoio","#6b4226"],a:["Cognac","#9a5b2e"]},
+{n:"Terra e crema",r:"Tono su tono caldo: tre sfumature vicine creano un look raffinato senza sforzo.",o:["Cammello","#b08d5b"],p:["Beige","#d8c6a5"],t:["Crema","#f1e7d0"],s:["Testa di moro","#4a3322"],a:["Verde oliva","#6b6b3a"]},
+{n:"Antracite e bordeaux",r:"Un grigio scuro sobrio con un solo colore profondo: autorevole e moderno.",o:["Antracite","#3b3f44"],p:["Grigio fumo","#5a5f66"],t:["Bordeaux","#6d1f2c"],s:["Nero","#1a1a1a"],a:["Bordeaux","#6d1f2c"]},
+{n:"Oliva e senape",r:"Verde oliva con un tocco di senape: colori naturali che stanno bene con tutto.",o:["Verde oliva","#5b6236"],p:["Sabbia","#cdb98f"],t:["Panna","#f4ecd8"],s:["Marrone","#5a3d27"],a:["Senape","#c9a227"]},
+{n:"Nero elegante",r:"Nero totale con un solo dettaglio luminoso: regola d'oro per la sera.",o:["Nero","#161616"],p:["Nero","#161616"],t:["Bianco ottico","#ffffff"],s:["Nero","#1a1a1a"],a:["Argento","#c0c0c0"]},
+{n:"Azzurro e blu",r:"Due toni dello stesso colore freddo: pulito, fresco e sempre in ordine.",o:["Blu notte","#23325c"],p:["Blu denim","#3d5a8a"],t:["Azzurro","#a9c6e8"],s:["Testa di moro","#4a3322"],a:["Bianco","#f5f5f0"]}
+];
+var POOL={lav:[0,2],vis:[0,3,5],cer:[0,4],ser:[2,4,0],lib:[1,3,5],spo:[3,5]};
+var FM={lav:"formal",vis:"smart",cer:"cer",ser:"smart",lib:"casual",spo:"sport"};
+
+var P={
+m:{
+formal:[["Camicia in cotone","t"],["Pantaloni da abito","p"],["Stringate","s"],["Cravatta sobria","a"]],
+smart:[["Camicia o polo piqué","t"],["Chino","p"],["Mocassini o derby","s"],["Cintura in pelle","a"]],
+cer:[["Camicia bianca classica","t"],["Pantaloni dell'abito","o"],["Stringate lucide","s"],["Cravatta o papillon","a"]],
+casual:[["T-shirt o maglia","t"],["Jeans o chino","p"],["Sneakers pulite","s"],["Orologio","a"]],
+sport:[["Maglia tecnica","t"],["Pantaloncini o pantaloni sportivi","p"],["Scarpe da running","s"],["Cappellino","a"]]},
+f:{
+formal:[["Camicetta in seta","t"],["Pantaloni sartoriali o gonna al ginocchio","p"],["Décolleté o ballerine","s"],["Borsa e gioielli sobri","a"]],
+smart:[["Blusa o maglia fine","t"],["Pantaloni a sigaretta o gonna midi","p"],["Mocassini o stivaletti","s"],["Foulard","a"]],
+cer:[["Abito midi o lungo","o"],["Giacchina o coprispalle","p"],["Sandali o décolleté","s"],["Pochette","a"]],
+casual:[["Maglia o t-shirt","t"],["Jeans","p"],["Sneakers","s"],["Borsa a tracolla","a"]],
+sport:[["Top tecnico","t"],["Leggings o pantaloncini","p"],["Scarpe da running","s"],["Fascia o cappellino","a"]]}};
+
+var OUT={
+dress:{freddo:"Cappotto",fresco:"Blazer",mite:"Giacca leggera",caldo:null},
+cas:{freddo:"Piumino",fresco:"Giubbotto o felpa",mite:"Giacchetto leggero",caldo:null}};
+var LAY={freddo:"Maglia in lana merino sotto, per tenere il caldo senza volume",fresco:"Maglia fine a strati, da togliere se sale la temperatura",mite:null,caldo:null};
+var TIP={lav:"Sii impeccabile ma comodo: tessuti che non si sgualciscono in auto e in ufficio.",vis:"Look da agente: credibile e rassicurante. Scarpe sempre lucide e giacca che si può togliere in un attimo.",cer:"Evita il bianco totale (riservato agli sposi) e il nero se è una cerimonia di giorno in estate.",ser:"Un solo elemento in evidenza: o il colore, o l'accessorio.",lib:"Comodo ma curato: capi stirati e scarpe pulite fanno la differenza.",spo:"Tessuti traspiranti e strati facili da togliere."};
+var WT={freddo:"Preferisci lana e tessuti pesanti.",fresco:"Gli strati sono i tuoi alleati.",mite:"Giornata facile: tessuti leggeri in cotone.",caldo:"Scegli lino e cotone, colori chiari, giacca solo se serve."};
+
+function chips(id,arr,key,cb){
+var el=$(id);el.innerHTML="";
+arr.forEach(function(x){
+var b=document.createElement("button");b.className="chip"+(S[key]==x[0]?" on":"");b.textContent=x[1];
+b.onclick=function(){S[key]=x[0];S.seed=0;chips(id,arr,key,cb);savePref();if(cb)cb()};el.appendChild(b)})}
+function bandOf(t){return t<9?"freddo":t<17?"fresco":t<25?"mite":"caldo"}
+function autoTemp(){var m=new Date().getMonth();S.t=bandOf(MT[m]+S.adj);chips("t",T,"t")}
+function setRain(v){S.rain=!!v;$("rain").classList.toggle("on",S.rain)}
+
+/* ---------- Meteo reale (Open-Meteo) ----------
+   ATTENZIONE: l'API gratuita di Open-Meteo è solo per uso NON commerciale
+   (niente abbonamenti né pubblicità). Va bene per prove e beta privata.
+   Prima del lancio commerciale: attivare un piano a pagamento su open-meteo.com/en/pricing
+   e impostare qui sotto WX_KEY (l'indirizzo passa da solo a customer-api.open-meteo.com). */
+var WX_KEY="";
+var WX_HOST=WX_KEY?"https://customer-api.open-meteo.com":"https://api.open-meteo.com";
+var WX_MAX_AGE=3*3600*1000; // il meteo salvato vale 3 ore
+var WMO={0:["☀️","Sereno"],1:["🌤","Poco nuvoloso"],2:["⛅","Parzialmente nuvoloso"],3:["☁️","Coperto"],45:["🌫","Nebbia"],48:["🌫","Nebbia gelata"],
+51:["🌦","Pioviggine leggera"],53:["🌦","Pioviggine"],55:["🌧","Pioviggine intensa"],56:["🌧","Pioviggine gelata"],57:["🌧","Pioviggine gelata"],
+61:["🌧","Pioggia debole"],63:["🌧","Pioggia"],65:["🌧","Pioggia forte"],66:["🌧","Pioggia gelata"],67:["🌧","Pioggia gelata"],
+71:["🌨","Neve debole"],73:["🌨","Neve"],75:["❄️","Neve forte"],77:["🌨","Nevischio"],80:["🌦","Rovesci"],81:["🌧","Rovesci"],82:["⛈","Rovesci forti"],
+85:["🌨","Rovesci di neve"],86:["❄️","Rovesci di neve"],95:["⛈","Temporale"],96:["⛈","Temporale con grandine"],99:["⛈","Temporale con grandine"]};
+function wetCode(c){return (c>=51&&c<=67)||(c>=71&&c<=86)||c>=95}
+
+function fetchWeather(la,lo){
+var u=WX_HOST+"/v1/forecast?latitude="+la.toFixed(3)+"&longitude="+lo.toFixed(3)+
+"&current=temperature_2m,apparent_temperature,weather_code"+
+"&daily=weather_code,temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,precipitation_probability_max"+
+"&forecast_days=1&timezone=auto"+(WX_KEY?"&apikey="+encodeURIComponent(WX_KEY):"");
+return fetch(u).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(j){
+var d=j.daily,c=j.current;
+return {at:Date.now(),la:la,lo:lo,now:c.temperature_2m,feel:c.apparent_temperature,code:d.weather_code[0],
+max:d.temperature_2m_max[0],min:d.temperature_2m_min[0],fmax:d.apparent_temperature_max[0],fmin:d.apparent_temperature_min[0],
+pp:d.precipitation_probability_max[0]}})}
+
+// Temperatura "da vestire": percepita di giorno, più vicina alla massima che alla minima.
+function dressTemp(w){return Math.round(0.6*w.fmax+0.4*w.fmin)}
+
+function applyWeather(w,fromCache){
+S.t=bandOf(dressTemp(w));chips("t",T,"t");
+setRain(wetCode(w.code)||(w.pp!=null&&w.pp>=50));
+var k=WMO[w.code]||["🌡","Meteo"];
+$("wxi").textContent=k[0];
+$("wxt").textContent=Math.round(w.now)+"° · "+k[1];
+$("wxd").textContent="Oggi min "+Math.round(w.min)+"° / max "+Math.round(w.max)+"° · percepita "+Math.round(w.feel)+"°"+(w.pp!=null?" · pioggia "+w.pp+"%":"");
+$("wx").classList.add("on");
+var hh=new Date(w.at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
+$("loc").textContent=(fromCache?"Ultimo meteo salvato alle ":"Meteo aggiornato alle ")+hh+". Puoi sempre correggere qui sopra.";}
+
+function locate(silent){
+if(!navigator.geolocation){if(!silent)$("loc").textContent="Posizione non disponibile: scegli tu il tempo.";return}
+if(!silent)$("loc").textContent="Cerco la posizione…";
+navigator.geolocation.getCurrentPosition(function(p){
+var la=p.coords.latitude,lo=p.coords.longitude;
+$("loc").textContent="Leggo il meteo di oggi…";
+fetchWeather(la,lo).then(function(w){LS.set("wx",w);LS.set("geoOk",true);applyWeather(w,false)})
+.catch(function(){
+var old=LS.get("wx");
+if(old&&old.at>Date.now()-24*3600*1000){applyWeather(old,true);$("loc").textContent+=" (Sei offline o il servizio meteo non risponde.)"}
+else{S.adj=la>45?-3:la<41?2:0;autoTemp();$("loc").textContent="Non riesco a leggere il meteo adesso: ho stimato il clima tipico del periodo. Correggi qui sopra se serve."}})
+},function(){if(!silent)$("loc").textContent="Non ho il permesso di leggere la posizione: scegli tu il tempo qui sopra."},
+{timeout:10000,maximumAge:30*60*1000})}
+
+function init(){chips("g",G,"g");chips("c",C,"c");autoTemp();
+$("rain").onclick=function(){setRain(!S.rain)};
+$("go").onclick=function(){S.seed++;render()};
+$("geo").onclick=function(){locate(false)};
+// All'apertura: usa il meteo salvato se recente, e aggiorna da solo se il permesso è già stato dato.
+var w=LS.get("wx");if(w&&w.at>Date.now()-WX_MAX_AGE)applyWeather(w,true);
+if(LS.get("geoOk")&&navigator.permissions&&navigator.permissions.query){
+navigator.permissions.query({name:"geolocation"}).then(function(r){if(r.state==="granted")locate(true)}).catch(function(){})}
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(!SR){$("mic").style.display="none";$("msg").textContent="Scrivi la richiesta e premi Invio."}
+else{$("mic").onclick=function(){try{var r=new SR();r.lang="it-IT";$("msg").textContent="Ti ascolto…";
+r.onresult=function(e){var s=e.results[0][0].transcript;$("q").value=s;parse(s)};
+r.onerror=function(){$("msg").textContent="Non riesco a usare il microfono qui: scrivi la richiesta."};r.start()}catch(e){$("msg").textContent="Microfono non disponibile: scrivi la richiesta."}}}
+$("q").addEventListener("keydown",function(e){if(e.key==="Enter")parse($("q").value)})}
+function has(s,a){return a.some(function(w){return s.indexOf(w)>-1})}
+function parse(s){
+s=s.toLowerCase();
+if(has(s,["donna","lei"]))S.g="f";if(has(s,["uomo","lui"]))S.g="m";
+if(has(s,["cerimonia","matrimonio","battesimo","comunione","funerale"]))S.c="cer";
+else if(has(s,["cliente","clienti","visite","appuntamento"]))S.c="vis";
+else if(has(s,["lavoro","ufficio","riunione"]))S.c="lav";
+else if(has(s,["sera","cena","aperitivo","festa"]))S.c="ser";
+else if(has(s,["sport","palestra","corsa"]))S.c="spo";
+else if(has(s,["libero","passeggiata","relax","casual"]))S.c="lib";
+if(has(s,["gelo","freddo","neve"]))S.t="freddo";
+else if(has(s,["fresco","vento"]))S.t="fresco";
+else if(has(s,["caldo","afa"]))S.t="caldo";
+if(has(s,["piove","pioggia","temporale","ombrello"]))setRain(true);
+savePref();chips("g",G,"g");chips("c",C,"c");chips("t",T,"t");S.seed=1;$("msg").textContent="Ok, ho capito. Ecco il look:";render()}
+
+function flat(sc,f){
+var L=P[S.g][f],c=function(k){return sc[k][1]},st='stroke="rgba(0,0,0,.28)" stroke-width="1.5" stroke-linejoin="round"';
+var dressF=(f==="cer"&&S.g==="f");
+var ob=(f==="formal"||f==="smart"||f==="cer")?OUT.dress[S.t]:OUT.cas[S.t];
+var jac=dressF||(S.g==="m"&&f==="cer")||!!ob;
+var jk=dressF?L[1][1]:"o";
+var sh='M30 0 L45 8 Q60 18 75 8 L90 0 L120 22 L102 44 L92 36 L92 120 L28 120 L28 36 L18 44 L0 22 Z';
+var jc='M30 0 L45 6 Q60 34 75 6 L90 0 L125 30 L112 112 L96 108 L94 130 L26 130 L24 108 L8 112 L-5 30 Z';
+var dr='M40 0 L50 0 L55 20 L65 20 L70 0 L80 0 L90 40 L84 52 L104 120 L16 120 L36 52 L30 40 Z';
+var pn='M0 0 L90 0 L96 130 L58 130 L45 40 L32 130 L-6 130 Z';
+var so='M0 22 Q0 2 18 2 L28 2 L31 14 Q48 16 60 24 L60 30 L0 30 Z';
+var s='<svg viewBox="0 0 320 300" width="100%" role="img" aria-label="I capi disposti insieme">';
+if(dressF){s+='<path transform="translate(20,15)" d="'+dr+'" fill="'+c(L[0][1])+'" '+st+'/>'}
+else{s+='<path transform="translate(20,15)" d="'+sh+'" fill="'+c(L[0][1])+'" '+st+'/>';
+s+='<path transform="translate(40,155)" d="'+pn+'" fill="'+c(L[1][1])+'" '+st+'/>';
+if(S.g==="m"&&f!=="sport")s+='<rect x="40" y="155" width="90" height="8" fill="'+c("a")+'"/>'}
+if(jac)s+='<path transform="translate(175,15)" d="'+jc+'" fill="'+c(jk)+'" '+st+'/><path d="M240 21 L240 143" stroke="rgba(0,0,0,.28)" stroke-width="1.5"/>';
+s+='<circle cx="215" cy="195" r="22" fill="'+c("a")+'" '+st+'/>';
+s+='<path transform="translate(170,242)" d="'+so+'" fill="'+c(L[2][1])+'" '+st+'/>';
+s+='<path transform="translate(240,242)" d="'+so+'" fill="'+c(L[2][1])+'" '+st+'/>';
+return s+'</svg>'}
+function render(){
+var f=FM[S.c],pool=POOL[S.c],d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);
+var sc=SC[pool[(S.seed+doy)%pool.length]];
+var out=$("out"),h='<div class="card"><h2>Il look di oggi</h2><b>'+sc.n+'</b><div class="pal">';
+["o","p","t","s","a"].forEach(function(k){h+='<i style="background:'+sc[k][1]+'"></i>'});
+h+='</div><p>'+sc.r+'</p></div><div class="card"><h2>I capi disposti insieme</h2>'+flat(sc,f)+'<p style="text-align:center;color:var(--mu);font-size:.8rem">Illustrazione: i colori sono quelli del look.</p></div><div class="card"><h2>I capi</h2>';
+function piece(n,k,note){var c=sc[k];return '<div class="piece"><div class="sw" style="background:'+c[1]+'"></div><div class="pn">'+n+'<small>'+c[0]+(note?' · '+note:'')+'</small></div></div>'}
+var L=P[S.g][f];
+h+=piece(L[0][0],L[0][1],LAY[S.t]);
+h+=piece(L[1][0],L[1][1]);
+if(f==="cer"&&S.g==="m")h+=piece("Giacca dell'abito","o");
+var ob=(f==="formal"||f==="smart"||f==="cer")?OUT.dress[S.t]:OUT.cas[S.t];
+if(ob&&!(f==="cer"&&S.g==="m"&&S.t!=="freddo"))h+=piece(ob+(f==="cer"?" elegante":""),"o");
+h+=piece(L[2][0],L[2][1]);h+=piece(L[3][0],L[3][1]);
+if(S.rain)h+=piece("Impermeabile leggero e ombrello","s","scarpe chiuse, no camoscio");
+h+='</div><div class="card"><h2>Consigli di Jill</h2><p>'+TIP[S.c]+'</p><p>'+WT[S.t]+'</p></div>';
+h+='<button class="btn big" onclick="S.seed++;render()">🔄 Mostrami un altro look</button>';
+out.innerHTML=h;out.scrollIntoView({behavior:"smooth"})}
+init();
+
+/* ---------- Installazione come app ---------- */
+if("serviceWorker" in navigator&&location.protocol!=="file:"){
+window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){})})}
+var deferredInstall=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredInstall=e;$("install").style.display="block"});
+$("install").onclick=function(){if(!deferredInstall)return;deferredInstall.prompt();
+deferredInstall.userChoice.finally(function(){deferredInstall=null;$("install").style.display="none"})};
+window.addEventListener("appinstalled",function(){$("install").style.display="none"});
+</script>
+</body>
+</html>
