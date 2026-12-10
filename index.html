@@ -73,6 +73,7 @@ p{margin:6px 0;font-family:system-ui,sans-serif;font-size:.92rem}
 <div class="wx" id="wx"><div class="ic" id="wxi"></div><div><b id="wxt"></b><small id="wxd"></small></div></div>
 <div class="chips" id="t"></div>
 <div class="chips" style="margin-top:8px"><button class="chip" id="rain">☔ Piove</button><button class="chip" id="geo">📍 Meteo reale dalla mia posizione</button></div>
+<div class="row" style="margin-top:10px"><input type="text" id="city" placeholder="Oppure scrivi la tua città" autocomplete="address-level2"><button class="btn" id="cityGo">Meteo</button></div>
 <div id="loc" class="sub" style="margin:8px 0 0"></div></div>
 
 <button class="btn big" id="go">✨ Dimmi cosa indossare oggi</button>
@@ -170,7 +171,7 @@ setRain(wetCode(w.code)||(w.pp!=null&&w.pp>=50));
 var k=WMO[w.code]||["🌡","Meteo"];
 $("wxi").textContent=k[0];
 $("wxt").textContent=Math.round(w.now)+"° · "+k[1];
-$("wxd").textContent="Oggi min "+Math.round(w.min)+"° / max "+Math.round(w.max)+"° · percepita "+Math.round(w.feel)+"°"+(w.pp!=null?" · pioggia "+w.pp+"%":"");
+$("wxd").textContent=(w.city?w.city+" · ":"")+"Oggi min "+Math.round(w.min)+"° / max "+Math.round(w.max)+"° · percepita "+Math.round(w.feel)+"°"+(w.pp!=null?" · pioggia "+w.pp+"%":"");
 $("wx").classList.add("on");
 var hh=new Date(w.at).toLocaleTimeString("it-IT",{hour:"2-digit",minute:"2-digit"});
 $("loc").textContent=(fromCache?"Ultimo meteo salvato alle ":"Meteo aggiornato alle ")+hh+". Puoi sempre correggere qui sopra.";}
@@ -181,24 +182,39 @@ if(!silent)$("loc").textContent="Cerco la posizione…";
 navigator.geolocation.getCurrentPosition(function(p){
 var la=p.coords.latitude,lo=p.coords.longitude;
 $("loc").textContent="Leggo il meteo di oggi…";
-fetchWeather(la,lo).then(function(w){LS.set("wx",w);LS.set("geoOk",true);applyWeather(w,false)})
+fetchWeather(la,lo).then(function(w){LS.set("wx",w);LS.set("geoOk",true);LS.set("city",null);applyWeather(w,false)})
 .catch(function(){
 var old=LS.get("wx");
 if(old&&old.at>Date.now()-24*3600*1000){applyWeather(old,true);$("loc").textContent+=" (Sei offline o il servizio meteo non risponde.)"}
 else{S.adj=la>45?-3:la<41?2:0;autoTemp();$("loc").textContent="Non riesco a leggere il meteo adesso: ho stimato il clima tipico del periodo. Correggi qui sopra se serve."}})
 },function(err){if(silent)return;
-if(err&&err.code===1)$("loc").textContent="Il telefono non mi lascia leggere la posizione. Attiva la posizione per il browser nelle impostazioni del telefono e riprova; intanto scegli tu il tempo qui sopra.";
-else $("loc").textContent="Non riesco a trovare la posizione in questo momento (segnale debole o posizione spenta). Riprova tra poco; intanto scegli tu il tempo qui sopra."},
+if(err&&err.code===1)$("loc").textContent="Il telefono non mi lascia leggere la posizione. Scrivi qui sotto la tua città e premi Meteo.";
+else $("loc").textContent="Non riesco a trovare la posizione in questo momento (segnale debole o posizione spenta). Riprova tra poco, oppure scrivi qui sotto la tua città."},
 {timeout:20000,maximumAge:30*60*1000,enableHighAccuracy:false})}
+
+function cityWeather(name,silent){
+name=(name||"").trim();if(!name)return;
+if(!silent)$("loc").textContent="Cerco "+name+"…";
+fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=it&format=json&name="+encodeURIComponent(name))
+.then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+var g=j.results&&j.results[0];if(!g){$("loc").textContent="Non trovo \""+name+"\": prova a scriverla in un altro modo.";return}
+var label=g.name+(g.admin1&&g.admin1!==g.name?" ("+g.admin1+")":"");
+return fetchWeather(g.latitude,g.longitude).then(function(w){w.city=label;LS.set("wx",w);LS.set("city",name);applyWeather(w,false);$("city").value=g.name})})
+.catch(function(){var old=LS.get("wx");if(old){applyWeather(old,true);$("loc").textContent+=" (Sei offline o il servizio meteo non risponde.)"}
+else $("loc").textContent="Non riesco a leggere il meteo adesso: scegli tu il tempo qui sopra."})}
 
 function init(){chips("g",G,"g");chips("c",C,"c");autoTemp();
 $("rain").onclick=function(){setRain(!S.rain)};
 $("go").onclick=function(){S.seed++;render()};
 $("geo").onclick=function(){locate(false)};
+$("cityGo").onclick=function(){cityWeather($("city").value)};
+$("city").addEventListener("keydown",function(e){if(e.key==="Enter")cityWeather($("city").value)});
+var savedCity=LS.get("city");if(savedCity)$("city").value=savedCity;
 // All'apertura: usa il meteo salvato se recente, e aggiorna da solo se il permesso è già stato dato.
 var w=LS.get("wx");if(w&&w.at>Date.now()-WX_MAX_AGE)applyWeather(w,true);
 if(LS.get("geoOk")&&navigator.permissions&&navigator.permissions.query){
 navigator.permissions.query({name:"geolocation"}).then(function(r){if(r.state==="granted")locate(true)}).catch(function(){})}
+else if(savedCity&&!(w&&w.at>Date.now()-WX_MAX_AGE))cityWeather(savedCity,true);
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(!SR){$("mic").style.display="none";$("msg").textContent="Scrivi la richiesta e premi Invio."}
 else{$("mic").onclick=function(){try{var r=new SR();r.lang="it-IT";$("msg").textContent="Ti ascolto…";
