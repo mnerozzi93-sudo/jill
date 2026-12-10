@@ -277,6 +277,8 @@ h+='</div><div class="card"><h2>Consigli di Jill</h2><p>'+TIP[S.c]+'</p><p>'+WT[
 h+='<button class="btn big" onclick="S.seed++;render()">🔄 Mostrami un altro look</button>';
 out.innerHTML=h;out.scrollIntoView({behavior:"smooth"})}
 init();
+// Apertura rapida (es. da Siri o da un'icona): index.html?oggi mostra subito il look di oggi.
+if(/[?&]oggi\b/.test(location.search)){setTimeout(function(){S.seed=1;render()},1500)}
 
 /* ---------- Installazione come app ---------- */
 if("serviceWorker" in navigator&&location.protocol!=="file:"){

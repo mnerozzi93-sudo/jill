@@ -1,6 +1,6 @@
 // Service worker di Jill: l'app funziona anche offline.
 // Cambia VERSION a ogni rilascio per forzare l'aggiornamento della cache.
-var VERSION = "jill-v3";
+var VERSION = "jill-v4";
 var SHELL = ["./", "index.html", "manifest.webmanifest",
   "icons/icon-192.png", "icons/icon-512.png", "icons/maskable-512.png", "icons/apple-touch-icon.png"];
 
