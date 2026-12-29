@@ -43,6 +43,18 @@
           "type": "image/png"
         }
       ]
+    },
+    {
+      "name": "Il look di domani",
+      "short_name": "Look di domani",
+      "url": "./?domani",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
     }
   ]
 }
